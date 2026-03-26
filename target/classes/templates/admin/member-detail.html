@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원 상세 | 신우회 관리자</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <div class="admin-brand-icon">관</div>
+            <div><div class="admin-brand-name">신우회</div><div class="admin-brand-sub">관리자 페이지</div></div>
+        </div>
+        <nav class="admin-nav">
+            <a th:href="@{/admin}" class="admin-nav-item"><i class="fa fa-tachometer-alt"></i> 대시보드</a>
+            <a th:href="@{/admin/members}" class="admin-nav-item active"><i class="fa fa-users"></i> 회원 관리</a>
+            <a th:href="@{/}" class="admin-nav-item" style="margin-top:2rem"><i class="fa fa-home"></i> 홈페이지로</a>
+        </nav>
+    </aside>
+    <main class="admin-main">
+        <div class="admin-top-bar">
+            <h2 class="admin-page-title">회원 상세 정보</h2>
+            <a th:href="@{/admin/members}" class="btn btn-sm btn-outline btn-dark">← 목록으로</a>
+        </div>
+        <div class="admin-panel">
+            <div class="admin-panel-header">
+                <h3 th:text="${member.name} + ' (' + ${member.userId} + ')'">회원명</h3>
+                <span th:class="'status-badge status-' + ${member.status.name().toLowerCase()}"
+                      th:text="${member.status.name() == 'ACTIVE'} ? '활성' :
+                               ${member.status.name() == 'PENDING'} ? '승인대기' :
+                               ${member.status.name() == 'INACTIVE'} ? '비활성' : '차단'">상태</span>
+            </div>
+            <div style="padding:1.5rem;">
+                <table style="width:100%; border-collapse:collapse;">
+                    <tr><td style="padding:.7rem; font-weight:600; color:#6b7280; width:120px;">아이디</td><td th:text="${member.userId}" style="padding:.7rem;"></td></tr>
+                    <tr><td style="padding:.7rem; font-weight:600; color:#6b7280;">이름</td><td th:text="${member.name}" style="padding:.7rem;"></td></tr>
+                    <tr><td style="padding:.7rem; font-weight:600; color:#6b7280;">이메일</td><td th:text="${member.email}" style="padding:.7rem;"></td></tr>
+                    <tr><td style="padding:.7rem; font-weight:600; color:#6b7280;">연락처</td><td th:text="${member.phone}" style="padding:.7rem;"></td></tr>
+                    <tr><td style="padding:.7rem; font-weight:600; color:#6b7280;">부서/지부</td><td th:text="${member.dept}" style="padding:.7rem;"></td></tr>
+                    <tr><td style="padding:.7rem; font-weight:600; color:#6b7280;">직위</td><td th:text="${member.position}" style="padding:.7rem;"></td></tr>
+                    <tr><td style="padding:.7rem; font-weight:600; color:#6b7280;">입사년도</td><td th:text="${member.joinYear}" style="padding:.7rem;"></td></tr>
+                    <tr><td style="padding:.7rem; font-weight:600; color:#6b7280;">권한</td><td th:text="${member.role}" style="padding:.7rem;"></td></tr>
+                    <tr><td style="padding:.7rem; font-weight:600; color:#6b7280;">가입일</td>
+                        <td th:text="${#temporals.format(member.createdAt,'yyyy년 MM월 dd일 HH:mm')}" style="padding:.7rem;"></td></tr>
+                </table>
+                <div style="margin-top:1.5rem; display:flex; gap:.8rem;">
+                    <form th:if="${member.status.name() == 'PENDING'}"
+                          th:action="@{/admin/members/{id}/approve(id=${member.id})}" method="post">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> 승인</button>
+                    </form>
+                    <form th:if="${member.status.name() == 'ACTIVE'}"
+                          th:action="@{/admin/members/{id}/deactivate(id=${member.id})}" method="post"
+                          onsubmit="return confirm('비활성화 하시겠습니까?')">
+                        <button type="submit" class="btn btn-danger"><i class="fa fa-ban"></i> 비활성화</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 대시보드 | 신우회</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+    <!-- 사이드바 -->
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <div class="admin-brand-icon">관</div>
+            <div>
+                <div class="admin-brand-name">신우회</div>
+                <div class="admin-brand-sub">관리자 페이지</div>
+            </div>
+        </div>
+        <nav class="admin-nav">
+            <div class="admin-nav-group">
+                <div class="admin-nav-label">대시보드</div>
+                <a th:href="@{/admin}" class="admin-nav-item active">
+                    <i class="fa fa-tachometer-alt"></i> 대시보드
+                </a>
+            </div>
+            <div class="admin-nav-group">
+                <div class="admin-nav-label">회원 관리</div>
+                <a th:href="@{/admin/members}" class="admin-nav-item">
+                    <i class="fa fa-users"></i> 전체 회원
+                </a>
+                <a th:href="@{/admin/members/pending}" class="admin-nav-item">
+                    <i class="fa fa-user-clock"></i> 승인 대기
+                    <span th:if="${pendingMembers > 0}" class="badge-count" th:text="${pendingMembers}">0</span>
+                </a>
+            </div>
+            <div class="admin-nav-group">
+                <div class="admin-nav-label">게시판 관리</div>
+                <a th:href="@{/board/notice}" class="admin-nav-item">
+                    <i class="fa fa-bullhorn"></i> 공지사항
+                </a>
+                <a th:href="@{/board/free}" class="admin-nav-item">
+                    <i class="fa fa-comments"></i> 자유게시판
+                </a>
+            </div>
+            <div class="admin-nav-group">
+                <div class="admin-nav-label">기타</div>
+                <a th:href="@{/}" class="admin-nav-item">
+                    <i class="fa fa-home"></i> 홈페이지로
+                </a>
+                <a th:href="@{/member/logout}" class="admin-nav-item">
+                    <i class="fa fa-sign-out-alt"></i> 로그아웃
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="admin-main">
+        <div class="admin-top-bar">
+            <h2 class="admin-page-title">대시보드</h2>
+            <div class="admin-user-info">
+                <i class="fa fa-user-shield"></i> 관리자
+            </div>
+        </div>
+
+        <!-- 통계 카드 -->
+        <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon admin-stat-icon--blue">
+                    <i class="fa fa-users"></i>
+                </div>
+                <div class="admin-stat-body">
+                    <div class="admin-stat-number" th:text="${totalMembers}">0</div>
+                    <div class="admin-stat-label">전체 회원</div>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon admin-stat-icon--green">
+                    <i class="fa fa-user-check"></i>
+                </div>
+                <div class="admin-stat-body">
+                    <div class="admin-stat-number" th:text="${activeMembers}">0</div>
+                    <div class="admin-stat-label">활성 회원</div>
+                </div>
+            </div>
+            <div class="admin-stat-card" th:class="${pendingMembers > 0} ? 'admin-stat-card admin-stat-card--warn' : 'admin-stat-card'">
+                <div class="admin-stat-icon admin-stat-icon--orange">
+                    <i class="fa fa-user-clock"></i>
+                </div>
+                <div class="admin-stat-body">
+                    <div class="admin-stat-number" th:text="${pendingMembers}">0</div>
+                    <div class="admin-stat-label">승인 대기</div>
+                </div>
+                <a th:if="${pendingMembers > 0}" th:href="@{/admin/members/pending}" class="admin-stat-link">처리하기 →</a>
+            </div>
+        </div>
+
+        <!-- 최근 공지사항 -->
+        <div class="admin-panel">
+            <div class="admin-panel-header">
+                <h3>최근 공지사항</h3>
+                <a th:href="@{/board/notice}" class="btn btn-sm btn-outline">전체보기</a>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr><th>제목</th><th>작성일</th><th>조회</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="post : ${recentNotices}">
+                        <td>
+                            <a th:href="@{/board/notice/{id}(id=${post.id})}" th:text="${post.title}">제목</a>
+                        </td>
+                        <td th:text="${#temporals.format(post.createdAt,'yyyy.MM.dd')}">날짜</td>
+                        <td th:text="${post.viewCount}">0</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentNotices)}">
+                        <td colspan="3" class="text-center">등록된 공지사항이 없습니다.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 빠른 작업 -->
+        <div class="admin-quick-actions">
+            <h3>빠른 작업</h3>
+            <div class="admin-quick-grid">
+                <a th:href="@{/board/notice/write}" class="admin-quick-btn">
+                    <i class="fa fa-plus-circle"></i> 공지사항 작성
+                </a>
+                <a th:href="@{/admin/members/pending}" class="admin-quick-btn">
+                    <i class="fa fa-user-check"></i> 회원 승인 처리
+                </a>
+                <a th:href="@{/admin/members}" class="admin-quick-btn">
+                    <i class="fa fa-users-cog"></i> 회원 관리
+                </a>
+                <a th:href="@{/gallery}" class="admin-quick-btn">
+                    <i class="fa fa-images"></i> 갤러리 관리
+                </a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

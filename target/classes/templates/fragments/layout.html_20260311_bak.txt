@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- ===================== HEAD ===================== -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | 대한법률구조공단 신우회'">신우회</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<!-- ===================== HEADER ===================== -->
+<header th:fragment="header" class="site-header">
+    <div class="header-top">
+        <div class="container">
+            <div class="header-top-inner">
+                <span class="header-org-name">대한법률구조공단</span>
+                <nav class="header-util">
+                    <a th:if="${#authorization.expression('!isAuthenticated()')}" th:href="@{/member/login}">
+                        <i class="fa fa-sign-in-alt"></i> 로그인
+                    </a>
+                    <a th:if="${#authorization.expression('!isAuthenticated()')}" th:href="@{/member/join}">
+                        <i class="fa fa-user-plus"></i> 회원가입
+                    </a>
+                    <a th:if="${#authorization.expression('isAuthenticated()')}" th:href="@{/member/mypage}">
+                        <i class="fa fa-user"></i>
+                        <span sec:authentication="name">사용자</span>님
+                    </a>
+                    <a th:if="${#authorization.expression('hasRole(''ADMIN'')')}" th:href="@{/admin}">
+                        <i class="fa fa-cog"></i> 관리자
+                    </a>
+                    <a th:if="${#authorization.expression('isAuthenticated()')}" th:href="@{/member/logout}">
+                        <i class="fa fa-sign-out-alt"></i> 로그아웃
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <div class="header-main">
+        <div class="container">
+            <a th:href="@{/}" class="logo-wrap">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M24 4L44 36H4L24 4Z" fill="var(--color-gold)" opacity="0.9"/>
+                        <path d="M24 12L38 34H10L24 12Z" fill="white" opacity="0.3"/>
+                        <circle cx="24" cy="30" r="4" fill="white"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">신우회</span>
+                    <span class="logo-sub">KLAC Shinwoo Association</span>
+                </div>
+            </a>
+            <button class="mobile-menu-btn" onclick="toggleMenu()">
+                <i class="fa fa-bars"></i>
+            </button>
+            <nav class="main-nav" id="mainNav">
+                <ul>
+                    <li class="has-sub">
+                        <a href="#">신우회 소개</a>
+                        <ul class="sub-menu">
+                            <li><a th:href="@{/intro}">신우회란?</a></li>
+                            <li><a th:href="@{/rule}">회칙</a></li>
+                            <li><a th:href="@{/org}">조직도</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-sub">
+                        <a href="#">게시판</a>
+                        <ul class="sub-menu">
+                            <li><a th:href="@{/board/notice}">공지사항</a></li>
+                            <li><a th:href="@{/board/free}">자유게시판</a></li>
+                            <li><a th:href="@{/board/qna}">Q&amp;A</a></li>
+                        </ul>
+                    </li>
+                    <li><a th:href="@{/gallery}">갤러리</a></li>
+                    <li><a th:href="@{/board/notice}">공지사항</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<!-- ===================== FOOTER ===================== -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="container">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div class="footer-logo">신우회</div>
+                <p>대한법률구조공단 임직원 친목단체</p>
+            </div>
+            <div class="footer-links">
+                <strong>바로가기</strong>
+                <ul>
+                    <li><a th:href="@{/intro}">신우회 소개</a></li>
+                    <li><a th:href="@{/board/notice}">공지사항</a></li>
+                    <li><a th:href="@{/board/free}">자유게시판</a></li>
+                    <li><a href="https://www.klac.or.kr" target="_blank">공단 홈페이지</a></li>
+                </ul>
+            </div>
+            <div class="footer-contact">
+                <strong>연락처</strong>
+                <p><i class="fa fa-envelope"></i> admin@shinwoo.or.kr</p>
+                <p><i class="fa fa-phone"></i> 02-XXX-XXXX</p>
+                <p><i class="fa fa-map-marker-alt"></i> 서울특별시 서초구 서초대로 219</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 대한법률구조공단 신우회. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ===================== SCRIPTS ===================== -->
+<div th:fragment="scripts">
+    <script th:src="@{/js/main.js}"></script>
+</div>
+
+</html>

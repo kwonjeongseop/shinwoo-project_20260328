@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ko">
+<head th:replace="~{fragments/layout :: head(${boardTypeName})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<!-- 페이지 상단 배너 -->
+<div class="page-banner">
+    <div class="container">
+        <div class="page-banner-inner">
+            <h1 th:text="${boardTypeName}">게시판</h1>
+            <nav class="breadcrumb">
+                <a th:href="@{/}">홈</a>
+                <span> / </span>
+                <span th:text="${boardTypeName}">게시판</span>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<main class="page-content">
+    <div class="container">
+
+        <!-- 알림 메시지 -->
+        <div th:if="${msg}" class="alert alert-success mb-2">
+            <i class="fa fa-check-circle"></i> <span th:text="${msg}"></span>
+        </div>
+
+        <!-- 검색 + 글쓰기 -->
+        <div class="board-toolbar">
+            <form th:action="@{/board/{t}(t=${boardType})}" method="get" class="search-form">
+                <div class="input-wrap">
+                    <i class="fa fa-search"></i>
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요">
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">검색</button>
+                <a th:if="${keyword}" th:href="@{/board/{t}(t=${boardType})}" class="btn btn-sm btn-outline">초기화</a>
+            </form>
+            <a sec:authorize="isAuthenticated()"
+               th:href="@{/board/{t}/write(t=${boardType})}"
+               class="btn btn-primary">
+                <i class="fa fa-pen"></i> 글쓰기
+            </a>
+        </div>
+
+        <!-- 게시글 테이블 -->
+        <div class="board-table-wrap">
+            <table class="board-table">
+                <thead>
+                    <tr>
+                        <th style="width:60px">번호</th>
+                        <th>제목</th>
+                        <th style="width:120px">작성자</th>
+                        <th style="width:100px">날짜</th>
+                        <th style="width:70px">조회</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${posts.isEmpty()}">
+                        <td colspan="5" class="board-empty">등록된 게시글이 없습니다.</td>
+                    </tr>
+                    <tr th:each="post, stat : ${posts}"
+                        th:class="${post.notic} ? 'notice-row' : ''"
+                        onclick="location.href=this.dataset.href"
+                        th:data-href="@{/board/{t}/{id}(t=${boardType},id=${post.id})}"
+                        style="cursor:pointer">
+                        <td th:if="${post.notic}" class="text-center">
+                            <span class="badge-notice">공지</span>
+                        </td>
+                        <td th:if="${!post.notic}" class="text-center"
+                            th:text="${posts.totalElements - posts.number * posts.size - stat.index}">1</td>
+                        <td>
+                            <a th:href="@{/board/{t}/{id}(t=${boardType},id=${post.id})}"
+                               class="board-title-link">
+                                <span th:text="${post.title}">제목</span>
+                                <span th:if="${post.secret}" class="badge-secret"><i class="fa fa-lock"></i></span>
+                            </a>
+                        </td>
+                        <td th:text="${post.author?.name}" class="text-center">작성자</td>
+                        <td th:text="${#temporals.format(post.createdAt,'yyyy.MM.dd')}" class="text-center">날짜</td>
+                        <td th:text="${post.viewCount}" class="text-center">0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 페이지네이션 -->
+        <div class="pagination" th:if="${posts.totalPages > 1}">
+            <a th:if="${!posts.first}"
+               th:href="@{/board/{t}(t=${boardType},page=${posts.number-1},keyword=${keyword})}"
+               class="page-btn">
+                <i class="fa fa-chevron-left"></i>
+            </a>
+            <th:block th:each="i : ${#numbers.sequence(0, posts.totalPages-1)}">
+                <a th:href="@{/board/{t}(t=${boardType},page=${i},keyword=${keyword})}"
+                   th:text="${i+1}"
+                   th:class="${i == posts.number} ? 'page-btn page-btn--active' : 'page-btn'"></a>
+            </th:block>
+            <a th:if="${!posts.last}"
+               th:href="@{/board/{t}(t=${boardType},page=${posts.number+1},keyword=${keyword})}"
+               class="page-btn">
+                <i class="fa fa-chevron-right"></i>
+            </a>
+        </div>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

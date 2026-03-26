@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments/layout :: head('회원가입')}"></head>
+<body class="auth-page">
+
+<div class="auth-container auth-container--wide">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <a th:href="@{/}">
+                <svg viewBox="0 0 48 48" fill="none" width="48" height="48">
+                    <path d="M24 4L44 36H4L24 4Z" fill="var(--color-gold)"/>
+                    <circle cx="24" cy="30" r="4" fill="white"/>
+                </svg>
+                <span>신우회</span>
+            </a>
+        </div>
+        <h1 class="auth-title">회원가입</h1>
+        <p class="auth-sub">가입 후 관리자 승인이 완료되면 이용하실 수 있습니다.</p>
+
+        <div th:if="${#fields.hasGlobalErrors(joinDto)}" class="alert alert-error">
+            <i class="fa fa-exclamation-circle"></i>
+            <span th:errors="${joinDto}">오류</span>
+        </div>
+
+        <form th:action="@{/member/join}" th:object="${joinDto}" method="post" class="auth-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>아이디 <span class="required">*</span></label>
+                    <div class="input-group">
+                        <div class="input-wrap">
+                            <i class="fa fa-user"></i>
+                            <input type="text" th:field="*{userId}" placeholder="4~20자 영문/숫자" id="userId">
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline" onclick="checkUserId()">중복확인</button>
+                    </div>
+                    <div id="userIdMsg" class="form-hint"></div>
+                    <span th:if="${#fields.hasErrors('userId')}" th:errors="*{userId}" class="form-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>이름 <span class="required">*</span></label>
+                    <div class="input-wrap">
+                        <i class="fa fa-id-card"></i>
+                        <input type="text" th:field="*{name}" placeholder="실명 입력">
+                    </div>
+                    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="form-error"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>비밀번호 <span class="required">*</span></label>
+                    <div class="input-wrap">
+                        <i class="fa fa-lock"></i>
+                        <input type="password" th:field="*{password}" placeholder="8자 이상" id="pw1">
+                    </div>
+                    <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="form-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>비밀번호 확인 <span class="required">*</span></label>
+                    <div class="input-wrap">
+                        <i class="fa fa-lock"></i>
+                        <input type="password" th:field="*{passwordConfirm}" placeholder="비밀번호 재입력" id="pw2" oninput="checkPw()">
+                    </div>
+                    <div id="pwMsg" class="form-hint"></div>
+                    <span th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}" class="form-error"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>이메일 <span class="required">*</span></label>
+                    <div class="input-group">
+                        <div class="input-wrap">
+                            <i class="fa fa-envelope"></i>
+                            <input type="email" th:field="*{email}" placeholder="example@klac.or.kr" id="email">
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline" onclick="checkEmail()">중복확인</button>
+                    </div>
+                    <div id="emailMsg" class="form-hint"></div>
+                    <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="form-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>연락처</label>
+                    <div class="input-wrap">
+                        <i class="fa fa-phone"></i>
+                        <input type="text" th:field="*{phone}" placeholder="010-0000-0000">
+                    </div>
+                    <span th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" class="form-error"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>근무 부서/지부</label>
+                    <div class="input-wrap">
+                        <i class="fa fa-building"></i>
+                        <input type="text" th:field="*{dept}" placeholder="예) 서울중앙지부, 본부">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>직위</label>
+                    <div class="input-wrap">
+                        <i class="fa fa-briefcase"></i>
+                        <input type="text" th:field="*{position}" placeholder="예) 팀장, 대리">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>입사년도</label>
+                <div class="input-wrap" style="max-width:200px">
+                    <i class="fa fa-calendar"></i>
+                    <input type="text" th:field="*{joinYear}" placeholder="예) 2020">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:1.5rem">
+                <i class="fa fa-user-plus"></i> 가입 신청하기
+            </button>
+        </form>
+
+        <div class="auth-links">
+            <span>이미 회원이신가요?</span>
+            <a th:href="@{/member/login}">로그인 →</a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    const CTX = /*[[@{/}]]*/ '/';
+
+    function checkUserId() {
+        const v = document.getElementById('userId').value.trim();
+        if (!v) return alert('아이디를 입력하세요.');
+        fetch(CTX + 'member/api/check-id?userId=' + encodeURIComponent(v))
+            .then(r => r.json()).then(d => {
+                const el = document.getElementById('userIdMsg');
+                if (d.available) {
+                    el.className = 'form-hint form-hint--ok';
+                    el.textContent = '사용 가능한 아이디입니다.';
+                } else {
+                    el.className = 'form-hint form-hint--err';
+                    el.textContent = '이미 사용 중인 아이디입니다.';
+                }
+            });
+    }
+
+    function checkEmail() {
+        const v = document.getElementById('email').value.trim();
+        if (!v) return alert('이메일을 입력하세요.');
+        fetch(CTX + 'member/api/check-email?email=' + encodeURIComponent(v))
+            .then(r => r.json()).then(d => {
+                const el = document.getElementById('emailMsg');
+                if (d.available) {
+                    el.className = 'form-hint form-hint--ok';
+                    el.textContent = '사용 가능한 이메일입니다.';
+                } else {
+                    el.className = 'form-hint form-hint--err';
+                    el.textContent = '이미 사용 중인 이메일입니다.';
+                }
+            });
+    }
+
+    function checkPw() {
+        const p1 = document.getElementById('pw1').value;
+        const p2 = document.getElementById('pw2').value;
+        const el = document.getElementById('pwMsg');
+        if (!p2) { el.textContent = ''; return; }
+        if (p1 === p2) {
+            el.className = 'form-hint form-hint--ok';
+            el.textContent = '비밀번호가 일치합니다.';
+        } else {
+            el.className = 'form-hint form-hint--err';
+            el.textContent = '비밀번호가 일치하지 않습니다.';
+        }
+    }
+</script>
+</body>
+</html>

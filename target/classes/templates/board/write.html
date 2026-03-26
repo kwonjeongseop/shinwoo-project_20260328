@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ko">
+<head th:replace="~{fragments/layout :: head('글쓰기')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<div class="page-banner page-banner--sm">
+    <div class="container">
+        <div class="page-banner-inner">
+            <h1 th:text="${postId != null} ? '게시글 수정' : '글쓰기'">글쓰기</h1>
+        </div>
+    </div>
+</div>
+
+<main class="page-content">
+    <div class="container container--narrow">
+        <div class="write-card">
+            <form th:action="${postId != null} ? @{/board/{t}/{id}/edit(t=${boardType},id=${postId})} : @{/board/{t}/write(t=${boardType})}"
+                  th:object="${postDto}" method="post" class="write-form">
+
+                <input type="hidden" th:field="*{boardType}">
+
+                <!-- 공지사항 고정 옵션 (관리자만) -->
+                <div class="form-group" sec:authorize="hasRole('ADMIN')">
+                    <label class="checkbox-label">
+                        <input type="checkbox" th:field="*{notice}">
+                        <span>상단 고정 공지로 설정</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label>비밀글</label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" th:field="*{isSecret}">
+                        <span>비밀글로 설정 (본인 및 관리자만 열람)</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label>제목 <span class="required">*</span></label>
+                    <input type="text" th:field="*{title}" class="form-control" placeholder="제목을 입력하세요">
+                    <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>내용 <span class="required">*</span></label>
+                    <textarea th:field="*{content}" class="form-control form-textarea"
+                              placeholder="내용을 입력하세요" rows="15"></textarea>
+                    <span th:if="${#fields.hasErrors('content')}" th:errors="*{content}" class="form-error"></span>
+                </div>
+
+                <div class="write-actions">
+                    <a th:href="@{/board/{t}(t=${boardType})}" class="btn btn-outline">취소</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-save"></i>
+                        <span th:text="${postId != null} ? '수정 완료' : '등록하기'">등록하기</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
